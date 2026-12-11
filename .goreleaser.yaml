@@ -1,0 +1,86 @@
+version: 2
+
+project_name: bashdup
+
+builds:
+  - id: bashdup
+    main: ./cmd/bashdup
+    binary: bashdup
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      # {{.Version}} ではなく {{.Tag}} を使い、go install / go get 時の vX.Y.Z 表記と一致させる
+      - -s -w -X github.com/noissefnoc/bashdup/internal/cli.Version={{.Tag}}
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^chore\\("
+      - "^ci:"
+      - "^Merge pull request"
+      - "^Merge branch"
+  groups:
+    - title: Features
+      regexp: '^feat(\(.+\))?:'
+      order: 0
+    # fix(deps): が Bug Fixes に吸い込まれないよう Bug Fixes より先に定義する
+    - title: Dependencies
+      regexp: '^fix\(deps\):'
+      order: 3
+    - title: Bug Fixes
+      regexp: '^fix(\(.+\))?:'
+      order: 1
+    - title: Performance & Refactoring
+      regexp: '^(perf|refactor)(\(.+\))?:'
+      order: 2
+    - title: Others
+      order: 999
+
+release:
+  github:
+    owner: noissefnoc
+    name: bashdup
+  footer: |
+    ## Installation
+
+    ### Prebuilt Binaries
+
+    Download the archive for your OS/architecture from the assets below, or install via `mise`:
+
+    ```toml
+    [tools]
+    "github:noissefnoc/bashdup" = "{{ .Tag }}"
+    ```
+
+    ### With Go
+
+    ```bash
+    go install github.com/noissefnoc/bashdup/cmd/bashdup@{{ .Tag }}
+    ```
+
+    {{ if .PreviousTag }}Full Changelog: https://github.com/noissefnoc/bashdup/compare/{{ .PreviousTag }}...{{ .Tag }}{{ end }}

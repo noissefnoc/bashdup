@@ -1,0 +1,30 @@
+[tools]
+go = "latest"
+goreleaser = "latest"
+gitleaks = "latest"
+jactionlint = "latest"
+zizmor = "latest"
+prek = "latest"
+
+[tasks.default]
+depends = ["build"]
+
+[tasks.test]
+description = "Run tests with race detector and coverage"
+run = "go test -race -cover -v ./..."
+
+[tasks.vet]
+description = "Run go vet"
+run = "go vet ./..."
+
+[tasks.build]
+description = "Build static binary"
+run = "CGO_ENABLED=0 go build -trimpath -o bin/bashdup ./cmd/bashdup"
+
+[tasks.lint-goreleaser]
+description = "Validate .goreleaser.yaml configuration"
+run = "goreleaser check"
+
+[tasks.clean]
+description = "Clean artifacts"
+run = "rm -rf bin/* dist/*"

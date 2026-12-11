@@ -1,0 +1,88 @@
+apiVersion: gh-infra/v1
+kind: Repository
+metadata:
+  owner: noissefnoc
+  name: bashdup
+
+reconcile:
+  rulesets: additive
+
+spec:
+  description: "Duplicate code and origin-drift detector for Bash and POSIX shell scripts"
+  visibility: public
+  topics:
+    - bash
+    - shell
+    - go
+    - cli
+    - static-analysis
+    - duplicate-detection
+
+  features:
+    issues: true
+    projects: false
+    wiki: false
+    discussions: false
+
+  # Squash + Rebase を許可し、Stacked PR と Linear History の両立をしやすくする
+  merge_strategy:
+    allow_merge_commit: false
+    allow_squash_merge: true
+    allow_rebase_merge: true
+    auto_delete_head_branches: true
+
+  # リリース公開後のタグ・アセット改ざんを防止
+  release_immutability: true
+
+  # Actions 最小権限と SHA ピン留め強制（gh actions-lock と整合）
+  actions:
+    enabled: true
+    sha_pinning_required: true
+    workflow_permissions: read
+    can_approve_pull_requests: false
+
+  # Renovate を利用するため Dependabot はアラート通知のみ有効化し、PR 自動生成は無効化する
+  security:
+    vulnerability_alerts: true
+    automated_security_fixes: false
+    private_vulnerability_reporting: true
+    secret_scanning: true
+    secret_scanning_push_protection: true
+
+  rulesets:
+    - name: protect-main
+      target: branch
+      enforcement: active
+      bypass_actors:
+        - role: admin
+          bypass_mode: always
+      conditions:
+        ref_name:
+          include:
+            - "~DEFAULT_BRANCH"
+      rules:
+        deletion: true
+        non_fast_forward: true
+        required_linear_history: true
+        required_status_checks:
+          strict_required_status_checks_policy: false
+          contexts:
+            - context: "test"
+              app: github-actions
+            - context: "gitleaks"
+              app: github-actions
+
+    - name: protect-release-tags
+      target: tag
+      enforcement: active
+      bypass_actors:
+        - role: admin
+          bypass_mode: always
+      conditions:
+        ref_name:
+          include:
+            - "refs/tags/v*"
+      rules:
+        deletion: true
+        update: true
+        non_fast_forward: true

@@ -1,0 +1,18 @@
+[[repos]]
+repo = "local"
+hooks = [
+  { id = "gitleaks", name = "gitleaks", language = "system", entry = "gitleaks git --pre-commit --redact --staged --verbose", pass_filenames = false },
+  { id = "jactionlint", name = "jactionlint", language = "system", entry = "jactionlint", files = "^\\.github/workflows/.*\\.ya?ml$", pass_filenames = false },
+  { id = "zizmor", name = "zizmor", language = "system", entry = "zizmor .github/workflows/", files = "^\\.github/workflows/.*\\.ya?ml$", pass_filenames = false },
+  { id = "actions-lock", name = "actions-lock", language = "system", entry = "gh actions-lock --verify-local", files = "^\\.github/workflows/(.*\\.ya?ml|actions\\.lock)$", pass_filenames = false },
+]
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-json" },
+  { id = "check-yaml" },
+  { id = "check-merge-conflict" },
+  { id = "trailing-whitespace" },
+  { id = "end-of-file-fixer" },
+]

@@ -1,0 +1,36 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5.6.0
+
+      - name: Verify tools
+        run: mise run --dry-run || true
+
+      - name: Run Vet
+        run: mise run vet
+
+      - name: Run Tests
+        run: mise run test
+
+      - name: Build Binary
+        run: mise run build
