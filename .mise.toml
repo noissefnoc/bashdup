@@ -2,7 +2,7 @@
 go = "latest"
 goreleaser = "latest"
 gitleaks = "latest"
-jactionlint = "latest"
+arbitre = "latest"
 zizmor = "latest"
 prek = "latest"
 
