@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: jdx/mise-action@v5.7.0
+      - uses: jdx/mise-action@v5.9.0
 
       - name: Run Gitleaks
         run: gitleaks git --verbose --redact
